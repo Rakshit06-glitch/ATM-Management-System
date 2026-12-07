@@ -1,9 +1,15 @@
 import csv
 import pandas as pd
 import matplotlib.pyplot as plt
+
+# Create account.csv
 with open("account.csv", "w", newline="") as f:
     csv.writer(f).writerow(["PIN", "Name", "Balance"])
     csv.writer(f).writerow(["1234", "Rahul", 10000])
+
+# Initialize transactions.csv with headers
+with open("transactions.csv", "w", newline="") as f:
+    csv.writer(f).writerow(["Type", "Amount"])
 
 balance = 10000
 pin = input("Enter PIN: ")
@@ -12,13 +18,7 @@ if pin == "1234":
     print("Welcome Rahul!")
 
     while True:
-        print("\n1. Balance")
-        print("2. Deposit")
-        print("3. Withdraw")
-        print("4. History")
-        print("5. Analysis")
-        print("6. Exit")
-
+        print("\n1. Balance\n2. Deposit\n3. Withdraw\n4. History\n5. Analysis\n6. Exit")
         choice = input("Enter choice: ")
 
         if choice == "1":
@@ -47,6 +47,7 @@ if pin == "1234":
         elif choice == "4":
             try:
                 df = pd.read_csv("transactions.csv")
+                print("\n--- Transaction History ---")
                 print(df)
             except FileNotFoundError:
                 print("No transactions found!")
@@ -54,12 +55,18 @@ if pin == "1234":
         elif choice == "5":
             try:
                 df = pd.read_csv("transactions.csv")
-                print(df.groupby("Type")["Amount"].sum())
-                df.groupby("Type")["Amount"].sum().plot(kind="bar")
-                plt.title("ATM Transaction Analysis")
-                plt.ylabel("Amount")
-                plt.tight_layout()
-                plt.show()
+                if df.empty:
+                    print("No transactions available!")
+                else:
+                    summary = df.groupby("Type")["Amount"].sum()
+                    print("\n--- Summary ---")
+                    print(summary)
+                    summary.plot(kind="bar", color=["green", "red"])
+                    plt.title("ATM Transaction Analysis")
+                    plt.ylabel("Amount")
+                    plt.xlabel("Transaction Type")
+                    plt.tight_layout()
+                    plt.show()
             except (FileNotFoundError, pd.errors.EmptyDataError):
                 print("No transactions available!")
 
@@ -69,6 +76,5 @@ if pin == "1234":
 
         else:
             print("Invalid choice!")
-
 else:
     print("Incorrect PIN!")
